@@ -1,0 +1,22 @@
+{
+  "name": "grantly-gift-verifier",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cloudflare Worker: verifies Solana gift transactions and records them in Firestore (Spark plan, no Cloud Functions).",
+  "scripts": {
+    "sync-shared": "node ../scripts/sync-shared.mjs",
+    "typecheck": "npm run sync-shared && tsc -p tsconfig.json --noEmit",
+    "lint": "npm run sync-shared && eslint src test",
+    "test": "npm run sync-shared && node -e \"require('fs').rmSync('lib-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node -e \"require('fs').writeFileSync('lib-test/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test lib-test/test/worker.test.js",
+    "dev": "npm run sync-shared && npx wrangler dev",
+    "deploy": "npm run sync-shared && npx wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.20.0",
+    "eslint": "^9.39.0",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.48.0"
+  }
+}

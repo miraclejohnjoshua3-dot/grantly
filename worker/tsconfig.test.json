@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "outDir": "lib-test",
+    "rootDir": "."
+  },
+  "include": ["test", "src/solana.ts", "src/price.ts", "src/firestore.ts", "src/jwt.ts", "src/gifts.ts", "src/shared/*.ts"]
+}

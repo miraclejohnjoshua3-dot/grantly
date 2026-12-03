@@ -1,0 +1,5 @@
+node_modules/
+lib-test/
+.wrangler/
+.dev.vars
+src/shared/

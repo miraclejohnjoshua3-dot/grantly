@@ -1,0 +1,41 @@
+# Grantly gift verifier (Cloudflare Worker)
+
+This Worker verifies Solana gift transactions and records them in Firestore. It runs on the Workers **free** plan. Not deployed yet. These steps take about 10 minutes.
+
+## 1. Service account (Google Cloud, free)
+1. Open <https://console.cloud.google.com/iam-admin/serviceaccounts?project=grantly-app> and click **Create service account**. Name it `grantly-verifier`.
+2. Role: **Cloud Datastore User** (nothing else).
+3. Open the account → **Keys** → **Add key** → **JSON**. A file downloads. **Never commit or share this file.** It's git-ignored if its name contains `service-account`.
+
+## 2. Deploy
+```bash
+cd worker
+npm install
+npx wrangler login                                      # free Cloudflare account
+npx wrangler secret put GCP_SERVICE_ACCOUNT_JSON < path/to/grantly-app-service-account.json
+npm run deploy                                          # prints https://grantly-verifier.<you>.workers.dev
+```
+Then delete the JSON file from your computer, or store it somewhere safe.
+
+Put the printed URL into `web/.env.production`:
+```
+VITE_WORKER_URL=https://grantly-verifier.<you>.workers.dev
+```
+Rebuild and deploy the web app (`npm run deploy:hosting` from the repo root).
+
+## 3. Check
+`https://grantly-verifier.<you>.workers.dev/health` → `{"ok":true,"cluster":"mainnet-beta","project":"grantly-app"}`
+
+## Config (`wrangler.toml` → `[vars]`)
+- `SOLANA_CLUSTER`: `mainnet-beta` (the live app) or `devnet` (local testing). Must match the web app's `VITE_SOLANA_CLUSTER`.
+- `SOLANA_RPC_URL`: optional dedicated RPC (recommended for launch).
+- `ALLOWED_ORIGINS`: browser origins allowed by CORS. Add your custom domain here if you use one.
+- Cron `7 * * * *`: hourly leaderboard rebuild so weekly and monthly boards roll over.
+
+## API
+`POST /v1/gifts` with body `{ postId, signature }`, header `Authorization: Bearer <Firebase ID token>`. Responses:
+- `200` recorded (repeat calls return the same result)
+- `202` not finalized yet: retry in a few seconds
+- `4xx` permanent rejection, with `{ error, code }`
+
+Local tests: `npm test` (mocked RPC, prices and Firestore). Local dev server: `npx wrangler dev` with a `.dev.vars` file containing `GCP_SERVICE_ACCOUNT_JSON=...` (git-ignored).

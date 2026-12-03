@@ -1,0 +1,19 @@
+# Grantly gift verifier. Free Workers plan is enough (100k requests/day).
+# Deploy: see worker/README.md. NEVER put the service-account JSON in this file; it is a secret:
+#   npx wrangler secret put GCP_SERVICE_ACCOUNT_JSON
+name = "grantly-verifier"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "grantly-app"
+# "mainnet-beta" (real SOL, live app since 2026-12-03) or "devnet". Must match VITE_SOLANA_CLUSTER in the web app.
+SOLANA_CLUSTER = "mainnet-beta"
+# Optional: a dedicated RPC (Helius/QuickNode free tier) is more reliable than the public endpoint.
+SOLANA_RPC_URL = ""
+# Comma-separated origins allowed to call the Worker from a browser.
+ALLOWED_ORIGINS = "https://grantly-app.web.app,https://grantly-app.firebaseapp.com,http://localhost:5173"
+
+# Rebuild the Top Givers boards hourly (weeks/months roll over even when nobody gives).
+[triggers]
+crons = ["7 * * * *"]

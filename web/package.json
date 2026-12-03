@@ -1,0 +1,47 @@
+{
+  "name": "grantly-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "sync-shared": "node ../scripts/sync-shared.mjs",
+    "dev": "npm run sync-shared && vite",
+    "build": "npm run sync-shared && tsc -b && vite build",
+    "typecheck": "npm run sync-shared && tsc -b",
+    "lint": "npm run sync-shared && eslint .",
+    "preview": "vite preview",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "npm run sync-shared && node -e \"require('fs').rmSync('lib-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node -e \"require('fs').writeFileSync('lib-test/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test lib-test/test/wallet.test.js lib-test/test/localvalue.test.js lib-test/test/mainnet.test.js"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0",
+    "@scure/base": "^1.2.6",
+    "@scure/bip39": "^1.6.0",
+    "@solana/wallet-adapter-base": "^0.9.28",
+    "@solana/wallet-adapter-phantom": "^0.9.30",
+    "@solana/wallet-adapter-solflare": "^0.6.34",
+    "@solana/web3.js": "^1.99.0",
+    "firebase": "^12.19.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1"
+  }
+}

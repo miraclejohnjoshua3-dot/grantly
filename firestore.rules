@@ -1,0 +1,209 @@
+rules_version = '2';
+
+// Grantly Firestore rules (Spark plan: no Cloud Functions). Default: deny.
+// Money-related data (gifts, totals, ranks, badges, leaderboards, notifications) is written ONLY by the
+// gift-verifier Worker with a service account, which bypasses these rules. Clients may write their own
+// profile text, their own encrypted keystore, posts, wish updates, reports and notification read-flags.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // Admins are listed by hand in the Firebase console (admins/{uid}); no client can create one.
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function isStr(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    // Base58 Solana address (32-44 chars). Full checks (curve, decoding) happen in the app.
+    function isSolAddress(v) { return v is string && v.matches('^[1-9A-HJ-NP-Za-km-z]{32,44}$'); }
+    function isImage(v, maxChars) { return v is string && v.size() <= maxChars && v.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'); }
+    function isAvatar(v) { return v == null || isImage(v, 60000); }
+    // Badges only admins can hand out (keep in sync with web/src/lib/awards.ts).
+    function validAwards(v) { return v is list && v.size() <= 8 && v.hasOnly(['top-giver', 'giver-of-the-month', 'founding-member', 'community-hero', 'trusted-receiver']); }
+
+    match /admins/{uid} {
+      allow read: if isMe(uid);
+      allow write: if false;
+    }
+
+    // ---------- public profiles. role/address/badges/rank/suspended are not user-editable after creation.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['fullName', 'role', 'address', 'avatarUrl', 'bio', 'publicGiving', 'badges', 'rank', 'suspended', 'createdAt'])
+        && isStr(request.resource.data.fullName, 2, 60)
+        && request.resource.data.role in ['giver', 'receiver']
+        && isSolAddress(request.resource.data.address)
+        && request.resource.data.avatarUrl == null
+        && request.resource.data.bio == ''
+        && request.resource.data.publicGiving == false
+        && request.resource.data.badges == []
+        && request.resource.data.rank == 'seed'
+        && request.resource.data.suspended == false
+        && request.resource.data.createdAt == request.time
+        // The public address must be the one in this user's keystore (created in the same batch).
+        && getAfter(/databases/$(database)/documents/keystores/$(uid)).data.address == request.resource.data.address;
+      allow update: if (
+          isMe(uid)
+          && changedOnly(['fullName', 'bio', 'avatarUrl', 'publicGiving', 'updatedAt'])
+          && isStr(request.resource.data.fullName, 2, 60)
+          && isStr(request.resource.data.bio, 0, 280)
+          && isAvatar(request.resource.data.avatarUrl)
+          && request.resource.data.publicGiving is bool
+          && request.resource.data.updatedAt == request.time
+        ) || (
+          // Admin-only: suspension, the verified tick and hand-awarded badges. No user can grant these to themselves.
+          isAdmin()
+          && changedOnly(['suspended', 'verified', 'verifiedAt', 'verifiedBy', 'awards', 'awardsUpdatedBy'])
+          && request.resource.data.get('suspended', false) is bool
+          && request.resource.data.get('verified', false) is bool
+          && validAwards(request.resource.data.get('awards', []))
+          && (request.resource.data.get('verified', false) == resource.data.get('verified', false)
+              || request.resource.data.verifiedBy == request.auth.uid)
+          && (request.resource.data.get('awards', []) == resource.data.get('awards', [])
+              || request.resource.data.awardsUpdatedBy == request.auth.uid)
+        );
+      allow delete: if false;
+
+      match /notifications/{nid} {
+        allow read: if isMe(uid);
+        allow update: if isMe(uid) && changedOnly(['read']) && request.resource.data.read == true;
+        allow delete: if isMe(uid);
+        // Admin messages to one user or everyone (fan-out from the admin panel).
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasOnly(['type', 'title', 'body', 'link', 'read', 'createdAt', 'fromAdmin'])
+          && request.resource.data.type == 'admin'
+          && isStr(request.resource.data.title, 1, 80)
+          && isStr(request.resource.data.body, 1, 1000)
+          && (request.resource.data.get('link', null) == null || (request.resource.data.link is string && request.resource.data.link.matches('^/[A-Za-z0-9/_-]{0,100}$')))
+          && request.resource.data.read == false
+          && request.resource.data.fromAdmin == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+      }
+    }
+
+    // ---------- encrypted wallet keystore: the OWNER only. Admins can never read it.
+    // Holds only ciphertext (PBKDF2 + AES-GCM, encrypted in the browser) and the public address.
+    function validBlob(b) {
+      return b is map
+        && b.keys().hasOnly(['v', 'kdf', 'iterations', 'salt', 'iv', 'ct'])
+        && b.v == 1 && b.kdf == 'pbkdf2-sha256'
+        && b.iterations is int && b.iterations >= 100000
+        && isStr(b.salt, 16, 64) && isStr(b.iv, 12, 32) && isStr(b.ct, 40, 1024);
+    }
+    match /keystores/{uid} {
+      allow read: if isMe(uid);
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['address', 'blob', 'backedUp', 'createdAt', 'updatedAt'])
+        && isSolAddress(request.resource.data.address)
+        && validBlob(request.resource.data.blob)
+        && request.resource.data.backedUp == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      // Re-encrypt (password change / restore) or mark backed up. The address can never change.
+      allow update: if isMe(uid)
+        && changedOnly(['blob', 'backedUp', 'updatedAt'])
+        && request.resource.data.address == resource.data.address
+        && validBlob(request.resource.data.blob)
+        && request.resource.data.backedUp is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /userPrivate/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // ---------- written only by the gift-verifier Worker
+    match /gifts/{sig} {
+      allow read: if signedIn() && (resource.data.giverUid == request.auth.uid || resource.data.receiverUid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /giverStats/{uid} { allow read: if isMe(uid); allow write: if false; }
+    match /giverStats/{uid}/{rest=**} { allow read, write: if false; }
+    match /periods/{rest=**} { allow read, write: if false; }
+    match /system/{rest=**} { allow read, write: if false; }
+    match /leaderboards/{period} { allow read: if signedIn(); allow write: if false; }
+
+    // ---------- wishes (photos are small JPEG data URLs; no Cloud Storage on Spark)
+    function validImages(list) {
+      return list is list && list.size() <= 3
+        && (list.size() < 1 || isImage(list[0], 250000))
+        && (list.size() < 2 || isImage(list[1], 250000))
+        && (list.size() < 3 || isImage(list[2], 250000));
+    }
+    function validNewPost() {
+      let d = request.resource.data;
+      let u = me();
+      return d.keys().hasOnly(['authorId', 'authorName', 'authorAvatar', 'text', 'imageUrls', 'neededCents', 'raisedCents',
+                               'giverCount', 'thankYouNote', 'status', 'hidden', 'flagged', 'createdAt', 'updatedAt'])
+        && d.authorId == request.auth.uid
+        && u.role == 'receiver'
+        && u.get('suspended', false) == false
+        && d.authorName == u.fullName
+        && d.authorAvatar == u.get('avatarUrl', null)
+        && isStr(d.text, 10, 2000)
+        && validImages(d.imageUrls)
+        && d.neededCents is int && d.neededCents >= 100 && d.neededCents <= 1000000
+        && d.raisedCents == 0 && d.giverCount == 0
+        && (d.thankYouNote == null || isStr(d.thankYouNote, 1, 280))
+        && d.status == 'open' && d.hidden == false && d.flagged == false
+        && d.createdAt == request.time && d.updatedAt == request.time;
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn()
+        && (resource.data.hidden == false || resource.data.authorId == request.auth.uid || isAdmin());
+      allow create: if signedIn() && validNewPost();
+      allow update: if (
+          isMe(resource.data.authorId)
+          && changedOnly(['status', 'thankYouNote', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time
+          && (request.resource.data.status == resource.data.status
+              || (resource.data.status == 'open' && request.resource.data.status == 'closed'))
+          && (request.resource.data.thankYouNote == null || isStr(request.resource.data.thankYouNote, 1, 280))
+        ) || (
+          isAdmin()
+          && changedOnly(['hidden', 'flagged', 'moderationNote', 'moderatedAt', 'moderatedBy'])
+          && request.resource.data.hidden is bool
+          && request.resource.data.flagged is bool
+          && request.resource.data.moderatedBy == request.auth.uid
+        );
+      allow delete: if false;
+
+      function parentPost() { return get(/databases/$(database)/documents/posts/$(postId)).data; }
+
+      match /gives/{giveId} { allow read: if signedIn(); allow write: if false; }
+      match /supporters/{uid} { allow read: if isMe(uid); allow write: if false; }
+
+      match /updates/{updateId} {
+        allow read: if signedIn() && (parentPost().hidden == false || isAdmin() || isMe(parentPost().authorId));
+        allow create: if signedIn()
+          && parentPost().authorId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['authorId', 'kind', 'text', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.kind in ['thanks', 'update']
+          && isStr(request.resource.data.text, 2, 1000)
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isMe(resource.data.authorId) || isAdmin();
+      }
+    }
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['postId', 'reporterId', 'reason', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.postId is string
+        && isStr(request.resource.data.reason, 3, 500)
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+  }
+}

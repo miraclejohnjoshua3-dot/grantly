@@ -1,0 +1,13 @@
+{
+  "name": "grantly-rules-tests",
+  "private": true,
+  "type": "module",
+  "description": "Security-rules tests. Run from the repo root: npm --prefix rules-tests test (needs Java 11+ for the emulators).",
+  "scripts": {
+    "test": "cd .. && firebase emulators:exec --only firestore --project demo-grantly \"node --test rules-tests/rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.19.0"
+  }
+}

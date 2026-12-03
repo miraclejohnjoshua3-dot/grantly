@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B0D10" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="%APP_NAME% connects people with real needs to givers who want to help directly, transparently, on-chain." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>%APP_NAME% · %TAGLINE%</title>
+    <script>
+      /* Apply the saved theme (or the OS preference on first visit) before first paint. Dark is the default. */
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("grantly-theme"); } catch (e) {}
+        if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var d = document.documentElement;
+        d.setAttribute("data-theme", t);
+        d.style.colorScheme = t;
+        if (t === "light") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#F7F8FA");
+      })();
+    </script>
+    <style>
+      /* Pre-paint splash so first load never flashes the wrong colour (React replaces it). */
+      html, body { background: #0B0D10; margin: 0; }
+      html[data-theme="light"], html[data-theme="light"] body { background: #F7F8FA; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; }
+      #boot svg { width: 72px; height: 72px; opacity: .9 }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M43.3 22.7 A16 16 0 1 0 48 34 H33" fill="none" stroke="#34C17F" stroke-width="7" stroke-linecap="round"/></svg></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

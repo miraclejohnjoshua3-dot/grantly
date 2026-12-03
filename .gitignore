@@ -1,0 +1,37 @@
+# Dependencies and build output
+node_modules/
+dist/
+lib-test/
+
+worker/src/shared/
+.firebase/
+.wrangler/
+
+# Local env and secrets (never commit)
+.env
+.env.local
+.env.*.local
+web/.env
+web/.env.local
+worker/.dev.vars
+.dev.vars
+*service-account*.json
+*.pem
+*.key
+*.p12
+id.json
+*keypair*.json
+
+# Logs, archives, backups
+*.log
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+*.zip
+*.tar
+*.tar.gz
+*.bak
+*.backup
+backups/
+*.orig
+.DS_Store

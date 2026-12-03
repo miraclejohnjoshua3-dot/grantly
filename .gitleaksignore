@@ -1,0 +1,3 @@
+# Firebase web API key: a public identifier shipped in every Firebase web app bundle, not a secret.
+# Access is enforced by Firestore security rules and Firebase Auth.
+web/.env.production:gcp-api-key:4

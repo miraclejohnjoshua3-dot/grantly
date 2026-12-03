@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Grantly">
+  <!-- Grantly mark: a rounded "G" whose open end releases a rising four-point star. Original artwork.
+       These are the dark-theme colours (used for icons); inline copies are re-coloured by CSS per theme. -->
+  <defs>
+    <linearGradient id="grantlyG" x1="12" y1="52" x2="52" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34C17F"/>
+      <stop offset="1" stop-color="#34C17F"/>
+    </linearGradient>
+  </defs>
+  <rect class="mark-bg" width="64" height="64" rx="16" fill="#12151A"/>
+  <path class="mark-g" d="M43.3 22.7 A16 16 0 1 0 48 34 H33" fill="none" stroke="url(#grantlyG)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>
+  <path class="mark-star" d="M49.5 5.5 L51.6 11.4 L57.5 13.5 L51.6 15.6 L49.5 21.5 L47.4 15.6 L41.5 13.5 L47.4 11.4 Z" fill="#F2F4F7" stroke="#F2F4F7" stroke-width="1.6" stroke-linejoin="round" pathLength="100"/>
+</svg>
