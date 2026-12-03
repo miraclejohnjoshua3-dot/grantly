@@ -10,7 +10,7 @@
 Lower custody risk doesn't mean no risk. The main remaining risks are phishing for the phrase, malware on the user's device, and a compromised web deploy that ships malicious JavaScript. Protect the Firebase and Cloudflare accounts with 2FA, review dependency updates, and keep deploy access to one or two people.
 
 ## Gift integrity (the Worker)
-- Clients **cannot** write gifts, wish totals, giver stats, ranks, badges, leaderboards or notifications (Firestore rules, tested). Only the Worker writes them, using a Google service account (Worker not deployed yet).
+- Clients **cannot** write gifts, wish totals, giver stats, ranks, badges, leaderboards or notifications (Firestore rules, tested). Only the Worker writes them, using a dedicated Google service account with only the Cloud Datastore User role (Worker live since 2026-12-03).
 - The Worker records a gift only when all of these hold:
   - the caller's Firebase ID token is valid (RS256, audience/issuer = project, not expired)
   - the RPC is on the configured cluster (genesis hash)
@@ -26,7 +26,7 @@ Lower custody risk doesn't mean no risk. The main remaining risks are phishing f
 Withdrawal and gift limits in the app are **UX guards only**. A non-custodial wallet can always be used outside the app. Moderation tools (hide wish, suspend account) and community reports are the real controls. Suspended givers' gifts aren't counted.
 
 ## Mainnet status and open legal question
-The live app (https://grantly-app.web.app) runs on **Solana mainnet** with real SOL; transfers can't be reversed. The gift-verifier Worker is **not deployed yet**, so gifts are not yet recorded in totals, ranks or leaderboards (the SOL itself arrives on-chain immediately).
+The live app (https://grantly-app.web.app) runs on **Solana mainnet** with real SOL; transfers can't be reversed. The gift-verifier Worker is live (since 2026-12-03): gifts are recorded in totals, ranks and leaderboards only after it verifies them on-chain.
 
 Even non-custodial, Grantly facilitates crypto transfers between people in Nigeria and elsewhere. A written opinion from a Nigerian lawyer is still pending on whether this needs **SEC Nigeria** registration (Digital Asset rules / ARIP) or triggers **AML/CFT** duties (NFIU, CBN guidance), KYC, and tax treatment of gifts.
 

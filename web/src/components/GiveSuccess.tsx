@@ -11,6 +11,8 @@ import { BLESSINGS, ENCOURAGEMENTS, shuffled } from "../lib/words";
 import type { Post } from "../lib/types";
 import { Encourage, RankIcon } from "./Bits";
 import { IconHeartFill } from "./Icons";
+import { PriceSourceCredit } from "./Money";
+import { usePrice } from "../lib/hooks";
 import { BADGES } from "../shared/appConfig";
 
 interface Card {
@@ -47,6 +49,8 @@ export function GiveSuccess({ result, post, onDone }: { result: GiftResult; post
     return () => clearTimeout(t);
   }, [reduced]);
 
+  // The "≈ $X" above was worked out on this device from the live SOL price; credit that price's source.
+  const { price } = usePrice();
   const rank = result.rankUp ? RANKS.find((r) => r.id === result.rankUp) : null;
   const newBadges = BADGES.filter((b) => result.newBadges?.includes(b.id));
 
@@ -62,6 +66,7 @@ export function GiveSuccess({ result, post, onDone }: { result: GiftResult; post
         <div>
           <div className="success-amount money num">≈ ${result.amountUsd} USDT</div>
           <p className="muted num">{result.sol} SOL sent to {post.authorName}{result.status === "pending" ? " ✓" : ""}</p>
+          {result.status === "pending" && price && <p className="small muted" style={{ margin: 0 }}>Value at the latest SOL price · <PriceSourceCredit source={price.source} /></p>}
         </div>
         {result.postFunded && <p className="chip chip-ok">You completed this wish ✨</p>}
 

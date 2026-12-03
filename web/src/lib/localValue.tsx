@@ -30,6 +30,10 @@ interface LocalValueState {
   snap: MarketSnapshot | null;
   stale: boolean;
   error: string | null;
+  /** True while a CoinGecko request is in flight. */
+  loading: boolean;
+  /** Ask CoinGecko again now (after a failure). */
+  retry: () => void;
   /** USD cents -> amount in the chosen currency (null while loading/unavailable). */
   toLocal: (cents: number) => number | null;
   /** Amount in the chosen currency -> USD cents. */
@@ -53,8 +57,10 @@ export function LocalValueProvider({ children }: { children: ReactNode }) {
   const [snap, setSnap] = useState<MarketSnapshot | null>(null);
   const [stale, setStale] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
+    setLoading(true);
     market
       .snapshot()
       .then((f) => {
@@ -62,7 +68,8 @@ export function LocalValueProvider({ children }: { children: ReactNode }) {
         setStale(f.stale);
         setError(null);
       })
-      .catch((e: Error) => setError(e.message || "Prices unavailable"));
+      .catch((e: Error) => setError(e.message || "Prices unavailable"))
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -86,10 +93,12 @@ export function LocalValueProvider({ children }: { children: ReactNode }) {
       snap,
       stale,
       error,
+      loading,
+      retry: load,
       toLocal: (cents) => usdCentsToFiat(cents, snap, fiat),
       toUsdCents: (amount) => fiatToUsdCents(amount, snap, fiat),
     }),
-    [fiat, snap, stale, error],
+    [fiat, snap, stale, error, loading, load],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

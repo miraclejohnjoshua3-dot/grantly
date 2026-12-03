@@ -1,7 +1,8 @@
 /** Local Value UI (built 2026-12-03): amounts in the user's own currency, the currency picker, and the 24h SOL trend. All prices from CoinGecko. */
 import { useState } from "react";
 import { useLocalValue, useSolTrend } from "../lib/localValue";
-import { BIG_MOVE_PCT, COINGECKO_ATTRIBUTION_URL, FIATS, fiatInfo, fiatPerUsd, formatFiat, sparklinePath, trendOf } from "../shared/localMoney";
+import { BIG_MOVE_PCT, COINGECKO_ATTRIBUTION_URL, FIATS, fiatInfo, fiatPerUsd, formatFiat, priceState, sparklinePath, trendOf } from "../shared/localMoney";
+import { timeAgo } from "../lib/format";
 import { IconCheck, IconGlobe } from "./Icons";
 
 /** "Price data by CoinGecko" (text attribution per CoinGecko's attribution guide). */
@@ -11,6 +12,30 @@ export function CgAttribution({ className = "", prefix }: { className?: string; 
       {prefix ? `${prefix} · ` : ""}Price data by{" "}
       <a href={COINGECKO_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">CoinGecko</a>
     </span>
+  );
+}
+
+/**
+ * Price health in plain words, with a retry. Shows nothing when prices are fresh. When CoinGecko is
+ * unreachable, says amounts fall back to US dollars (giving still works); when only a last-known price is
+ * available, says how old it is.
+ */
+export function PriceStatus({ className = "" }: { className?: string }) {
+  const { snap, stale, error, loading, retry, fiat } = useLocalValue();
+  const state = priceState(!!snap, stale, error);
+  if (state === "ok" || state === "loading") return null;
+  if (state === "stale")
+    return (
+      <p className={`price-status small ${className}`} role="status">
+        Showing the last known price from {timeAgo(snap?.fetchedAt)} ago.{" "}
+        <button type="button" className="link-btn" onClick={retry} disabled={loading}>{loading ? "Checking…" : "Refresh"}</button>
+      </p>
+    );
+  return (
+    <div className={`alert alert-warn small price-status ${className}`} role="status">
+      <span>Live prices are unavailable right now{fiat !== "usd" ? `, so amounts show in US dollars instead of ${fiat.toUpperCase()}` : ""}.</span>
+      <button type="button" className="btn btn-sm" onClick={retry} disabled={loading}>{loading ? <span className="spinner" aria-hidden="true" /> : null} Retry</button>
+    </div>
   );
 }
 

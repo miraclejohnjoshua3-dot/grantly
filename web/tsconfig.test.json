@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM"],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
     "module": "commonjs",
     "moduleResolution": "node10",
     "outDir": "lib-test",
@@ -9,7 +12,20 @@
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["test", "src/lib/walletCrypto.ts", "src/lib/derive.ts", "src/lib/address.ts", "src/lib/solanaPay.ts", "src/lib/price.ts", "src/lib/market.ts", "src/lib/rpcFailover.ts", "src/shared/*.ts"]
+  "include": [
+    "test",
+    "src/lib/walletCrypto.ts",
+    "src/lib/derive.ts",
+    "src/lib/address.ts",
+    "src/lib/solanaPay.ts",
+    "src/lib/price.ts",
+    "src/lib/market.ts",
+    "src/lib/rpcFailover.ts",
+    "src/shared/*.ts",
+    "src/lib/explainers.ts"
+  ]
 }

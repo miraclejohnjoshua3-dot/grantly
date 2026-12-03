@@ -11,7 +11,7 @@
  │       │
  └─ POST /v1/gifts {postId, signature} + ID token
          ▼
- Cloudflare Worker (worker/, NOT DEPLOYED YET) ── getTransaction(finalized) ──▶ Solana RPC
+ Cloudflare Worker (worker/, live since 2026-12-03) ── getTransaction(finalized) ──▶ Solana RPC
    verifies → prices at block time → Firestore REST (service account):
    gifts/{sig}, posts totals, gives, supporters, giverStats, periods, notifications, leaderboards
    cron hourly: rebuild leaderboards

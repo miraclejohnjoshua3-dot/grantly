@@ -6,7 +6,9 @@
     "install:all": "npm --prefix worker install && npm --prefix web install && npm --prefix rules-tests install",
     "check": "npm --prefix worker run lint && npm --prefix worker run typecheck && npm --prefix worker test && npm --prefix web run lint && npm --prefix web run typecheck && npm --prefix web test && npm --prefix web run build",
     "test:rules": "npm --prefix rules-tests test",
-    "deploy:hosting": "npm --prefix web run build && firebase deploy --only hosting,firestore",
+    "demo": "npm --prefix web run build && npm --prefix web run preview -- --port 4173",
+    "deploy:hosting": "npm --prefix web run build && firebase deploy --only hosting",
+    "deploy:rules": "firebase deploy --only firestore",
     "deploy:worker": "npm --prefix worker run deploy"
   }
 }

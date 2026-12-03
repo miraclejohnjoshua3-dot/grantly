@@ -2,7 +2,7 @@ import { collection, limit, onSnapshot, orderBy, query, where } from "firebase/f
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { EmptyState, Encourage } from "../components/Bits";
-import { CgAttribution, CurrencyButton } from "../components/LocalValue";
+import { CgAttribution, CurrencyButton, PriceStatus } from "../components/LocalValue";
 import { IconGift, IconSparkle } from "../components/Icons";
 import { TopBar } from "../components/Layout";
 import { LogoMark } from "../components/Logo";
@@ -20,6 +20,7 @@ export default function Feed() {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [pages, setPages] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState<"open" | "all">("open");
   const { openGive, openReport, ui } = useGiveFlow();
 
@@ -33,7 +34,7 @@ export default function Feed() {
       },
       () => setError("We couldn't load wishes. Check your connection."),
     );
-  }, [pages]);
+  }, [pages, attempt]);
 
   const visible = posts?.filter((p) => filter === "all" || p.status === "open") ?? null;
   const isGiver = profile?.role === "giver";
@@ -56,7 +57,13 @@ export default function Feed() {
         </div>
       </TopBar>
 
-      {error && <p className="alert alert-danger" style={{ margin: 16 }}>{error}</p>}
+      <PriceStatus className="feed-price-status" />
+      {error && (
+        <div className="alert alert-danger price-status" style={{ margin: 16 }} role="alert">
+          <span>{error}</span>
+          <button type="button" className="btn btn-sm" onClick={() => { setError(null); setAttempt((a) => a + 1); }}>Retry</button>
+        </div>
+      )}
       {visible === null && !error && <FeedSkeleton />}
       {visible?.length === 0 && (
         <EmptyState

@@ -28,13 +28,23 @@ function LocalOf({ lamports, price }: { lamports: bigint | null; price: SolPrice
   return v === null ? null : <> · ≈ {formatFiat(v, fiat)}</>;
 }
 
-export function PriceNote({ price, error }: { price: SolPrice | null; error?: string | null }) {
-  if (error && !price) return <p className="help">{error}</p>;
-  if (!price) return <p className="help">Loading price…</p>;
+/** Credit the source of a SOL/USD price: linked "Price data by CoinGecko", or the fallback's name (never mis-attributed). */
+export function PriceSourceCredit({ source }: { source: string }) {
+  return source.startsWith("CoinGecko") ? <CgAttribution /> : <span className="cg-attr">Price: {source}</span>;
+}
+
+export function PriceNote({ price, error, onRetry }: { price: SolPrice | null; error?: string | null; onRetry?: () => void }) {
+  if (error && !price)
+    return (
+      <div className="help price-status" role="status">
+        <span>Couldn't load the SOL price. Check your connection.</span>
+        {onRetry && <button type="button" className="btn btn-sm" onClick={onRetry}>Retry</button>}
+      </div>
+    );
+  if (!price) return <p className="help"><span className="spinner" aria-hidden="true" /> Loading the SOL price…</p>;
   return (
     <p className="help">
-      1 SOL ≈ ${price.usd.toFixed(2)} · {timeAgo(price.at)} ago ·{" "}
-      {price.source.startsWith("CoinGecko") ? <CgAttribution /> : <span className="cg-attr">{price.source}</span>}
+      1 SOL ≈ ${price.usd.toFixed(2)} · {timeAgo(price.at)} ago · <PriceSourceCredit source={price.source} />
     </p>
   );
 }

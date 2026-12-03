@@ -261,3 +261,26 @@ export function sparklinePath(points: PricePoint[], w: number, h: number, pad = 
     })
     .join(" ");
 }
+
+/* ------------------------------------------------- newcomer helpers (2026-12-03) */
+
+/** Local value of a SOL amount given as lamports, at the SOL/USD price and the currency's $1 rate. */
+export function lamportsToFiat(lamports: bigint | number, solUsd: number | null | undefined, perUsd: number | null | undefined): number | null {
+  if (!solUsd || !perUsd || !Number.isFinite(solUsd) || !Number.isFinite(perUsd) || solUsd <= 0 || perUsd <= 0) return null;
+  return (Number(lamports) / 1e9) * solUsd * perUsd;
+}
+
+/** A tiny amount (like a network fee) in plain words: "less than ₦1" / "less than $0.01" when it rounds to zero. */
+export function formatTinyFiat(amount: number | null, code: string): string {
+  if (amount === null || !Number.isFinite(amount)) return "…";
+  const unit = fiatInfo(code).decimals === 0 ? 1 : 0.01;
+  if (amount > 0 && amount < unit) return `less than ${formatFiat(unit, code)}`;
+  return formatFiat(amount, code);
+}
+
+export type PriceState = "loading" | "ok" | "stale" | "down";
+/** What the price banner should say: still loading, fine, last-known (stale) or unavailable (falls back to USD). */
+export function priceState(hasData: boolean, stale: boolean, error: string | null): PriceState {
+  if (hasData) return stale ? "stale" : "ok";
+  return error ? "down" : "loading";
+}

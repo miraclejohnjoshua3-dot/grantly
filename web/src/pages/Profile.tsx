@@ -6,6 +6,7 @@ import { Avatar, AwardGrid, BadgeGrid, EmptyState, RankChip, RankProgress, Toast
 import { IconSparkle } from "../components/Icons";
 import { TopBar } from "../components/Layout";
 import { PostCard } from "../components/PostCard";
+import { CgAttribution, CurrencyButton, PriceStatus } from "../components/LocalValue";
 import { FeedSkeleton, ProfileSkeleton } from "../components/Skeleton";
 import { useGiveFlow } from "../components/useGiveFlow";
 import { auth, db } from "../firebase";
@@ -98,6 +99,15 @@ export default function Profile() {
       {p.role === "receiver" && (
         <section>
           <h3 className="page-pad" style={{ paddingBottom: 0 }}>Wishes</h3>
+          {(posts?.length ?? 0) > 0 && (
+            <>
+              <div className="page-pad row" style={{ justifyContent: "space-between", gap: 8, paddingTop: 8, paddingBottom: 0 }}>
+                <CgAttribution />
+                <CurrencyButton />
+              </div>
+              <PriceStatus className="feed-price-status" />
+            </>
+          )}
           {posts === null && <FeedSkeleton />}
           {posts?.length === 0 && (
             <EmptyState icon={<IconSparkle />} title={isMe ? "You haven't shared a wish yet" : "No wishes yet"} action={isMe ? <Link to="/compose" className="btn btn-primary">Share a wish</Link> : undefined}>

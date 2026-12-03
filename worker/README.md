@@ -1,6 +1,6 @@
 # Grantly gift verifier (Cloudflare Worker)
 
-This Worker verifies Solana gift transactions and records them in Firestore. It runs on the Workers **free** plan. Not deployed yet. These steps take about 10 minutes.
+This Worker verifies Solana gift transactions and records them in Firestore. It runs on the Workers **free** plan. **Live:** https://grantly-verifier.grantly-app.workers.dev (deployed 2026-12-03, service account `grantly-verifier@grantly-app.iam.gserviceaccount.com`, role Cloud Datastore User only). To deploy your own copy, these steps take about 10 minutes.
 
 ## 1. Service account (Google Cloud, free)
 1. Open <https://console.cloud.google.com/iam-admin/serviceaccounts?project=grantly-app> and click **Create service account**. Name it `grantly-verifier`.
@@ -21,7 +21,17 @@ Put the printed URL into `web/.env.production`:
 ```
 VITE_WORKER_URL=https://grantly-verifier.<you>.workers.dev
 ```
-Rebuild and deploy the web app (`npm run deploy:hosting` from the repo root).
+Rebuild and deploy the web app (`npm run deploy:hosting` from the repo root; Hosting only).
+
+That's the whole wiring: the web app reads `VITE_WORKER_URL` at build time (`web/src/config.ts`). When it is empty, gifts still move on-chain and wait as *pending* on the giver's device for 7 days; once it is set, the give flow posts each new gift to `POST /v1/gifts`, and pending gifts are re-submitted.
+
+### Go-live checklist
+- [x] Cloudflare account (free) and `npx wrangler login`
+- [x] Service-account secret set (`wrangler secret put GCP_SERVICE_ACCOUNT_JSON`), JSON file deleted locally
+- [x] `npm run deploy` → `/health` answers `{"ok":true,"cluster":"mainnet-beta",...}`
+- [x] `VITE_WORKER_URL` set in `web/.env.production` → `npm run deploy:hosting`
+- [ ] Firestore composite indexes deployed once (`npm run deploy:rules` from the repo root, needs index-admin rights) so gift history and boards can query
+- [ ] Give a small gift and confirm the wish total and Top Givers update
 
 ## 3. Check
 `https://grantly-verifier.<you>.workers.dev/health` → `{"ok":true,"cluster":"mainnet-beta","project":"grantly-app"}`

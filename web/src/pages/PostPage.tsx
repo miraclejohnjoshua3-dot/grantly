@@ -6,7 +6,7 @@ import { Avatar, EmptyState, RankChip } from "../components/Bits";
 import { IconHeart, IconSparkle } from "../components/Icons";
 import { TopBar } from "../components/Layout";
 import { PostCard } from "../components/PostCard";
-import { CgAttribution, CurrencyButton } from "../components/LocalValue";
+import { CgAttribution, CurrencyButton, PriceStatus } from "../components/LocalValue";
 import { PostSkeleton, ListSkeleton } from "../components/Skeleton";
 import { useGiveFlow } from "../components/useGiveFlow";
 import { db } from "../firebase";
@@ -65,6 +65,7 @@ export default function PostPage() {
             <CgAttribution />
             <CurrencyButton />
           </div>
+          <PriceStatus className="feed-price-status" />
           {isAuthor && <AuthorTools post={post} />}
 
           <section>

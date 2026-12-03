@@ -22,15 +22,17 @@ import { BASE_FEE_LAMPORTS, formatSol, planTransfer, RENT_EXEMPT_MIN_LAMPORTS, u
 import { Avatar } from "./Bits";
 import { PriceNote, usdOf } from "./Money";
 import { PasswordModal } from "./PasswordModal";
-import { CurrencyButton, SolTrend } from "./LocalValue";
+import { CurrencyButton, PriceStatus, SolTrend } from "./LocalValue";
+import { Explainers } from "./Explain";
+import { sendingSentence } from "../lib/explainers";
 import { useLocalValue } from "../lib/localValue";
-import { fiatInfo, formatFiat, parseFiatInput, sharePercent } from "../shared/localMoney";
+import { fiatInfo, fiatPerUsd, formatFiat, formatTinyFiat, lamportsToFiat, parseFiatInput, sharePercent } from "../shared/localMoney";
 
 export function GiveSheet({ post, onClose, onSuccess, receiverOverride }: { post: Post; onClose: () => void; onSuccess: (r: GiftResult, post: Post) => void; /** dev preview only */ receiverOverride?: string }) {
   const { user, profile } = useAuth();
   const { lamports: balance } = useBalance(profile?.address);
-  const { price, error: priceErr } = usePrice();
-  const { fiat, toUsdCents, toLocal } = useLocalValue();
+  const { price, error: priceErr, refresh: refreshPrice } = usePrice();
+  const { fiat, snap, toUsdCents, toLocal, retry: retryLocal } = useLocalValue();
   const localReady = fiat !== "usd" && toLocal(100) !== null;
   const [useLocal, setUseLocal] = useState(true);
   const local = localReady && useLocal;
@@ -66,6 +68,9 @@ export function GiveSheet({ post, onClose, onSuccess, receiverOverride }: { post
   // Sender must keep the rent-exempt minimum after amount + fee (Solana rejects anything else).
   const short = lamports !== null && balance !== null && lamports + BASE_FEE_LAMPORTS + rent > balance;
   const first = post.authorName.split(" ")[0];
+  // Fee in the giver's own money ("less than ₦1"), so the cost of sending is never a mystery.
+  const feeCode = localReady ? fiat : "usd";
+  const feeLocal = lamportsToFiat(BASE_FEE_LAMPORTS, price?.usd, feeCode === "usd" ? 1 : fiatPerUsd(snap, feeCode));
 
   async function give(seed: Uint8Array) {
     if (!user || !receiver || lamports === null || balance === null) return;
@@ -183,14 +188,18 @@ export function GiveSheet({ post, onClose, onSuccess, receiverOverride }: { post
         )}
 
         <div className="alert small stack" style={{ gap: 6 }}>
+          {lamports !== null && cents > 0 && !invalid && <p className="sending-line" aria-live="polite">{sendingSentence(shown, formatSol(lamports), first)}</p>}
           <div className="kv"><span>You send</span><strong className="num">{lamports === null ? "…" : `${formatSol(lamports)} SOL`}</strong></div>
           <div className="kv"><span>Your balance</span><span className="num">≈ ${usdOf(balance, price)} · {balance === null ? "…" : formatSol(balance)} SOL</span></div>
-          <div className="kv"><span>Fee</span><span className="num">≈ 0.000005 SOL</span></div>
+          <div className="kv"><span>Network fee</span><span className="num">≈ 0.000005 SOL{feeLocal !== null ? ` · ${formatTinyFiat(feeLocal, feeCode)}` : ""}</span></div>
           <div className="kv"><span>Network</span><span>{CLUSTER.label}</span></div>
         </div>
+        <Explainers keys={["sol", "fee", "price"]} />
         <SolTrend />
-        <PriceNote price={price} error={priceErr} />
-        {fiat !== "usd" && !localReady && <p className="help">{fiat.toUpperCase()} rates unavailable · showing USD</p>}
+        {/* Local-currency banner only while a SOL price still lets the giver give in USD; otherwise the one note below says it all. */}
+        {price && <PriceStatus />}
+        <PriceNote price={price} error={priceErr} onRetry={() => { refreshPrice(); retryLocal(); }} />
+        {fiat !== "usd" && !localReady && snap && <p className="help">{fiat.toUpperCase()} rates unavailable · showing USD</p>}
 
         {invalid && <p className="error-text">{local && fiatInfo(fiat).decimals === 0 ? "Enter a whole number." : "Enter a valid amount."}</p>}
         {tooLow && <p className="error-text">Minimum ${LIMITS.MIN_GIVE_USD}{local ? ` (≈ ${show(LIMITS.MIN_GIVE_USD * 100)})` : ""}.</p>}

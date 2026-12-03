@@ -526,3 +526,21 @@ textarea.input { min-height: 120px; resize: vertical; }
 .amount-mode .segmented { flex: 1; max-width: 220px; }
 .worth { display: grid; gap: 6px; }
 .worth-big { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+
+/* ----------------------------------------------------------------- newcomer help (2026-12-03) */
+.explainers { display: grid; gap: 2px; }
+.explain { border-radius: var(--radius-sm); }
+.explain > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-size: 0.86rem; font-weight: 600; color: var(--text-2); }
+.explain > summary::-webkit-details-marker { display: none; }
+.explain > summary:hover { color: var(--text); }
+.explain > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.explain-q { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; border: 1px solid var(--border-2); font-size: 0.72rem; font-weight: 700; color: var(--muted); flex: none; }
+.explain[open] .explain-q { border-color: var(--accent-border); color: var(--accent-text); background: var(--accent-soft); }
+.explain-a { margin: 2px 0 8px 28px; font-size: 0.84rem; line-height: 1.5; color: var(--text-2); }
+.price-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.price-status:not(.alert) { color: var(--muted); }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.link-btn:disabled { opacity: .6; cursor: default; }
+.sending-line { margin: 0; font-weight: 600; color: var(--text); }
+.help .spinner { display: inline-block; width: 12px; height: 12px; border-width: 2px; vertical-align: -2px; margin-right: 4px; }
+.feed-price-status { margin: 10px 16px 0; }

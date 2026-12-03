@@ -7,6 +7,7 @@ import { EmptyState, Toast } from "../components/Bits";
 import { IconArrowDown, IconArrowUp, IconCopy, IconGift, IconHeart, IconLock, IconRefresh } from "../components/Icons";
 import { TopBar } from "../components/Layout";
 import { PriceNote, usdOf, UsdSol } from "../components/Money";
+import { Explain, Explainers } from "../components/Explain";
 import { PasswordModal } from "../components/PasswordModal";
 import { WalletSkeleton } from "../components/Skeleton";
 import { db } from "../firebase";
@@ -61,9 +62,15 @@ export default function Wallet() {
             <span className={`chip ${CLUSTER.testFundsOnly ? "chip-warn" : "chip-ok"}`}>{CLUSTER.label}</span>
           </div>
           <UsdSol lamports={lamports} price={price} big />
-          {balErr && <p className="error-text small">{balErr}</p>}
-          <PriceNote price={price} error={priceErr} />
+          {balErr && (
+            <div className="price-status small" role="status">
+              <span className="error-text">{balErr} Your SOL is safe; this only affects what we can show.</span>
+              <button type="button" className="btn btn-sm" onClick={() => void refresh()} disabled={loading}>Try again</button>
+            </div>
+          )}
+          <PriceNote price={price} error={priceErr} onRetry={refreshPrice} />
         </div>
+        <Explainers keys={["sol", "usdt"]} />
 
         <div className="segmented" role="tablist">
           <button role="tab" aria-selected={tab === "receive"} onClick={() => setTab("receive")}><IconArrowDown size={16} /> Add funds</button>
@@ -114,6 +121,7 @@ function Receive({ address, onCopied }: { address: string; onCopied: () => void 
         Send only <strong>SOL</strong> on the <strong>Solana</strong> network. On Binance or another exchange choose <strong>Withdraw → SOL → Network: Solana (SOL)</strong>. Other coins or networks will be lost.
         {CLUSTER.testFundsOnly && <> This app is on <strong>devnet</strong>: use free test SOL from <a href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>, not real SOL.</>}
       </div>
+      <Explain k="addFunds" />
       <p className="help">Your balance updates as soon as the network confirms (usually seconds). Tap refresh to check.</p>
     </div>
   );
