@@ -44,7 +44,7 @@ Grantly uses CoinGecko's **free public API**, called **straight from the browser
 
 What people see:
 - **Local currency everywhere prices show.** The currency is guessed from the device time zone and language (Africa/Lagos → **naira**), and a one-tap picker switches between the 15 currencies (each shows `$1 ≈ ₦…`). The choice is saved on the device.
-- **Give in naira.** Presets (₦1,000 / ₦5,000 / ₦10,000 / ₦25,000) or a custom amount are converted to SOL at the live price. Before signing, the giver sees the naira amount, the USD value, how much of the remaining need it covers, and the exact SOL sent.
+- **Give in naira.** Presets (₦1,500 / ₦5,000 / ₦10,000 / ₦25,000) or a custom amount are converted to SOL at the live price. Before signing, the giver sees the naira amount, the USD value, how much of the remaining need it covers, and the exact SOL sent.
 - **Ask in naira.** Receivers can price a wish in their own currency. It is saved in USD at today's CoinGecko rate, and the rate is shown.
 - **24h trend.** A small SOL chart with CoinGecko's own 24h change for the chosen currency. When SOL moved **7% or more** in a day, the app shows one short warning: "Volatile today · gift value may shift".
 

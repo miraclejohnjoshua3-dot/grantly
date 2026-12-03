@@ -47,7 +47,7 @@ export interface Fiat {
 /** Currencies offered in the picker. All are CoinGecko vs_currencies (checked 2026-12-03). */
 export const FIATS: Fiat[] = [
   { code: "usd", name: "US dollar", presets: [1, 5, 10, 25], decimals: 2 },
-  { code: "ngn", name: "Nigerian naira", presets: [1000, 5000, 10000, 25000], decimals: 0 },
+  { code: "ngn", name: "Nigerian naira", presets: [1500, 5000, 10000, 25000], decimals: 0 },
   { code: "zar", name: "South African rand", presets: [20, 100, 200, 500], decimals: 2 },
   { code: "eur", name: "Euro", presets: [1, 5, 10, 25], decimals: 2 },
   { code: "gbp", name: "British pound", presets: [1, 5, 10, 20], decimals: 2 },
