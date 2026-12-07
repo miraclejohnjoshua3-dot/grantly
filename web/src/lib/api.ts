@@ -1,6 +1,7 @@
 /** Client for the gift-verifier Cloudflare Worker (the only thing that records gifts and totals). */
 import { auth } from "../firebase";
 import { WORKER_URL } from "../config";
+import type { GiftReceipt } from "../shared/receipt";
 
 export interface GiftResult {
   status: "recorded" | "pending";
@@ -12,6 +13,10 @@ export interface GiftResult {
   rankUp: string | null;
   newBadges: string[];
   postFunded: boolean;
+  /** What moved (2026-12-07): SOL, or an SPL token sent directly. */
+  asset?: { kind: "sol" } | { kind: "spl"; mint: string; symbol: string; amount: string };
+  /** NGN + USD value at the gift's block time (CoinGecko), from the Worker. */
+  receipt?: GiftReceipt | null;
   message?: string;
 }
 

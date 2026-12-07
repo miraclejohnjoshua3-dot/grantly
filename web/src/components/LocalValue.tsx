@@ -3,6 +3,9 @@ import { useState } from "react";
 import { useLocalValue, useSolTrend } from "../lib/localValue";
 import { BIG_MOVE_PCT, COINGECKO_ATTRIBUTION_URL, FIATS, fiatInfo, fiatPerUsd, formatFiat, priceState, sparklinePath, trendOf } from "../shared/localMoney";
 import { timeAgo } from "../lib/format";
+import { APP_NAME } from "../config";
+import { COINGECKO_API_URL, GECKOTERMINAL_ATTRIBUTION_URL } from "../shared/onchain";
+import { wishProgress, type WishMoney } from "../shared/wishGoal";
 import { IconCheck, IconGlobe } from "./Icons";
 
 /** "Price data by CoinGecko" (text attribution per CoinGecko's attribution guide). */
@@ -12,6 +15,56 @@ export function CgAttribution({ className = "", prefix }: { className?: string; 
       {prefix ? `${prefix} · ` : ""}Price data by{" "}
       <a href={COINGECKO_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">CoinGecko</a>
     </span>
+  );
+}
+
+/** Header tagline: "Grantly · Powered by CoinGecko API" (text attribution per CoinGecko's guide; no partnership claim). */
+export function PoweredByCoinGecko({ className = "" }: { className?: string }) {
+  return (
+    <span className={`cg-tagline ${className}`}>
+      {APP_NAME} · Powered by{" "}
+      <a href={COINGECKO_API_URL} target="_blank" rel="noopener noreferrer">CoinGecko API</a>
+    </span>
+  );
+}
+
+/** "On-chain data provided by GeckoTerminal": shown wherever token prices, liquidity or token safety appear. */
+export function GtAttribution({ className = "" }: { className?: string }) {
+  return (
+    <span className={`cg-attr ${className}`}>
+      On-chain data provided by{" "}
+      <a href={GECKOTERMINAL_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">GeckoTerminal</a>
+    </span>
+  );
+}
+
+/**
+ * Naira-first progress (2026-12-07). The wish's own ask ("₦86,400 of ₦120,000") and, when the viewer uses another
+ * currency, the same numbers converted live with CoinGecko ("≈ R1,043 of R1,449 in ZAR").
+ */
+export function WishProgressLines({ wish }: { wish: WishMoney }) {
+  const { fiat, snap } = useLocalValue();
+  const pr = wishProgress(wish, snap, fiat);
+  const g = pr.goal;
+  const big = Math.abs(g.amount) >= 100_000;
+  const o = { compact: big, compactFrom: big ? 1_000 : 100_000 };
+  return (
+    <>
+      {!g.legacy && (
+        <div className="goal-line small">
+          <strong className="num">{formatFiat(g.raised, g.code, o)}</strong> <span className="muted">of</span>{" "}
+          <span className="num">{formatFiat(g.amount, g.code, o)}</span>
+          <span className="muted"> · asked in {g.code.toUpperCase()}</span>
+        </div>
+      )}
+      {pr.viewer && fiat !== g.code && (fiat !== "usd" || !g.legacy) && (
+        <div className="local-line small">
+          ≈ <strong className="num">{formatFiat(pr.viewer.raised, fiat, { compact: true, compactFrom: pr.viewer.goal >= 100_000 ? 1_000 : 100_000 })}</strong> <span className="muted">of</span>{" "}
+          <span className="num">{formatFiat(pr.viewer.goal, fiat, { compact: true, compactFrom: pr.viewer.goal >= 100_000 ? 1_000 : 100_000 })}</span>
+          <span className="muted"> in {fiat.toUpperCase()}</span>
+        </div>
+      )}
+    </>
   );
 }
 

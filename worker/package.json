@@ -7,7 +7,7 @@
     "sync-shared": "node ../scripts/sync-shared.mjs",
     "typecheck": "npm run sync-shared && tsc -p tsconfig.json --noEmit",
     "lint": "npm run sync-shared && eslint src test",
-    "test": "npm run sync-shared && node -e \"require('fs').rmSync('lib-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node -e \"require('fs').writeFileSync('lib-test/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test lib-test/test/worker.test.js",
+    "test": "npm run sync-shared && node -e \"require('fs').rmSync('lib-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node -e \"require('fs').writeFileSync('lib-test/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test lib-test/test/worker.test.js lib-test/test/tokens.test.js",
     "dev": "npm run sync-shared && npx wrangler dev",
     "deploy": "npm run sync-shared && npx wrangler deploy"
   },

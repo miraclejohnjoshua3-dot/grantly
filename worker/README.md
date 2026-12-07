@@ -43,7 +43,9 @@ That's the whole wiring: the web app reads `VITE_WORKER_URL` at build time (`web
 - Cron `7 * * * *`: hourly leaderboard rebuild so weekly and monthly boards roll over.
 
 ## API
-`POST /v1/gifts` with body `{ postId, signature }`, header `Authorization: Bearer <Firebase ID token>`. Responses:
+`GET /v1/onchain/<path>`: CoinGecko on-chain proxy for the token picker. Only the allowlisted Solana paths in `shared/onchain.ts` (`tokens/multi`, `tokens/{mint}/info`, `tokens/{mint}/pools`, `simple/.../token_price`) are forwarded, cached 60 s at the edge. Uses `COINGECKO_API_KEY` (secret) when set, else GeckoTerminal's public API.
+
+`POST /v1/gifts` with body `{ postId, signature }` (SOL or SPL token gift, detected from the transaction; token gifts must pass the safety check; the response includes `asset` and a block-time `receipt` in NGN and USD), header `Authorization: Bearer <Firebase ID token>`. Responses:
 - `200` recorded (repeat calls return the same result)
 - `202` not finalized yet: retry in a few seconds
 - `4xx` permanent rejection, with `{ error, code }`

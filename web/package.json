@@ -11,7 +11,7 @@
     "lint": "npm run sync-shared && eslint .",
     "preview": "vite preview",
     "icons": "node scripts/make-icons.mjs",
-    "test": "npm run sync-shared && node -e \"require('fs').rmSync('lib-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node -e \"require('fs').writeFileSync('lib-test/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test lib-test/test/wallet.test.js lib-test/test/localvalue.test.js lib-test/test/mainnet.test.js lib-test/test/newcomer.test.js"
+    "test": "npm run sync-shared && node -e \"require('fs').rmSync('lib-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node -e \"require('fs').writeFileSync('lib-test/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test lib-test/test/wallet.test.js lib-test/test/localvalue.test.js lib-test/test/mainnet.test.js lib-test/test/newcomer.test.js lib-test/test/longtail-v2.test.js"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

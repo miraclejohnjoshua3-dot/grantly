@@ -13,6 +13,7 @@ import { db } from "../firebase";
 import { useAuth } from "../lib/auth";
 import { timeAgo, tsMillis, usdFromCents } from "../lib/format";
 import type { Give, Post, WishUpdate } from "../lib/types";
+import { formatFiat } from "../shared/localMoney";
 
 export default function PostPage() {
   const { id = "" } = useParams();
@@ -105,7 +106,10 @@ export default function PostPage() {
                   </div>
                   <div className="small muted">{timeAgo(tsMillis(g.createdAt))}{g.explorerUrl && <> · <a href={g.explorerUrl} target="_blank" rel="noreferrer">receipt</a></>}</div>
                 </div>
-                <strong className="num">${usdFromCents(g.cents)}</strong>
+                <div className="stack" style={{ gap: 0, textAlign: "right" }}>
+                  <strong className="num">{typeof g.ngn === "number" ? formatFiat(g.ngn, "ngn") : `$${usdFromCents(g.cents)}`}</strong>
+                  <span className="small muted num">{typeof g.ngn === "number" ? `$${usdFromCents(g.cents)} · ` : ""}{g.assetKind === "spl" ? g.symbol ?? "token" : "SOL"}</span>
+                </div>
               </div>
             ))}
           </section>

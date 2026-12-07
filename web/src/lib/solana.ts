@@ -61,11 +61,11 @@ export async function sendSol(seed: Uint8Array, to: string, lamports: bigint, on
 }
 
 /** Poll getSignatureStatuses every 2 s (re-broadcasting the same signed bytes) until confirmed or the blockhash expires. */
-async function waitForConfirmation(c: import("@solana/web3.js").Connection, sig: string, lastValidBlockHeight: number, rebroadcast: () => Promise<unknown>) {
+export async function waitForConfirmation(c: import("@solana/web3.js").Connection, sig: string, lastValidBlockHeight: number, rebroadcast: () => Promise<unknown>) {
   for (let i = 0; i < 60; i++) {
     await sleep(2000);
     const st = (await c.getSignatureStatuses([sig], { searchTransactionHistory: false }).catch(() => null))?.value[0];
-    if (st?.err) throw new Error("The network rejected the transfer. No SOL left your wallet.");
+    if (st?.err) throw new Error("The network rejected the transfer. Nothing left your wallet.");
     if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return;
     if (i % 3 === 2) {
       const h = await c.getBlockHeight("confirmed").catch(() => null);

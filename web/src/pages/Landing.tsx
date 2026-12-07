@@ -1,5 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 import { APP_NAME, CLUSTER, TAGLINE } from "../config";
+import { PoweredByCoinGecko } from "../components/LocalValue";
 import { Avatar, ProgressBar, RankChip } from "../components/Bits";
 import { IconCheck, IconGift, IconGlobe, IconHeart, IconLock, IconShield } from "../components/Icons";
 import { Wordmark } from "../components/Logo";
@@ -14,6 +15,7 @@ export default function Landing() {
       <div className="landing-top">
       <nav className="landing-nav" aria-label="Site">
         <Wordmark />
+        <PoweredByCoinGecko className="landing-tagline" />
         <span className="spacer" />
         <ThemeToggle />
         <Link to="/login" className="btn btn-ghost btn-sm">Sign in</Link>

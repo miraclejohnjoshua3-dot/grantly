@@ -1,0 +1,7 @@
+# Copy to worker/.dev.vars for `npx wrangler dev` (git-ignored). Placeholders only, never real values here.
+# In production these are Worker secrets: npx wrangler secret put <NAME>
+GCP_SERVICE_ACCOUNT_JSON={"type":"service_account","project_id":"your-project","private_key":"-----BEGIN PRIVATE KEY-----\nREPLACE_ME\n-----END PRIVATE KEY-----\n","client_email":"verifier@your-project.iam.gserviceaccount.com"}
+# Optional CoinGecko key (Demo or Pro/Analyst). Without it the Worker uses the keyless public APIs.
+COINGECKO_API_KEY=your-coingecko-api-key
+# "pro" for a Pro/Analyst key (pro-api.coingecko.com); anything else = Demo key.
+COINGECKO_API_PLAN=pro

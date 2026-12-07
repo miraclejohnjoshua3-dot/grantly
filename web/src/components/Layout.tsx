@@ -12,6 +12,7 @@ import { Avatar, Encourage, RankChip } from "./Bits";
 import { IconAdmin, IconBack, IconBell, IconHome, IconLogout, IconPlus, IconTrophy, IconUser, IconWallet } from "./Icons";
 import { LogoMark, Wordmark } from "./Logo";
 import { ThemeToggle } from "../lib/theme";
+import { PoweredByCoinGecko } from "./LocalValue";
 
 function useUnread(uid: string | undefined): number {
   const [n, setN] = useState(0);
@@ -33,7 +34,10 @@ export function TopBar({ title, back, right, children }: { title: ReactNode; bac
             <IconBack />
           </button>
         )}
-        <h1 className="display">{title}</h1>
+        <div className="topbar-title">
+          <h1 className="display">{title}</h1>
+          <PoweredByCoinGecko />
+        </div>
         <span className="spacer" />
         {right}
         <ThemeToggle />

@@ -155,6 +155,16 @@ describe("wishes", () => {
     await assertSucceeds(addDoc(collection(as(RECEIVER), "posts"), newPost({ imageUrls: [tinyJpeg, tinyJpeg] })));
     await assertFails(addDoc(collection(as(GIVER), "posts"), { ...newPost(), authorId: GIVER, authorName: "giver user" }));
   });
+  test("naira-first wishes: the ask in NGN is saved with its rate and a matching USD value (2026-12-07)", async () => {
+    const db = as(RECEIVER);
+    const ngn = { goalCurrency: "ngn", goalAmount: 120000, goalFxPerUsd: 1500, raisedGoal: 0, neededCents: 8000 };
+    await assertSucceeds(addDoc(collection(db, "posts"), newPost(ngn)));
+    await assertFails(addDoc(collection(db, "posts"), newPost({ ...ngn, neededCents: 100 })), "USD value must match the ask");
+    await assertFails(addDoc(collection(db, "posts"), newPost({ ...ngn, raisedGoal: 5000 })), "can't start with naira raised");
+    await assertFails(addDoc(collection(db, "posts"), newPost({ ...ngn, goalCurrency: "xyz" })));
+    await assertFails(addDoc(collection(db, "posts"), newPost({ goalCurrency: "ngn", goalAmount: 120000, neededCents: 8000 })), "all goal fields or none");
+  });
+
   test("posts cannot start with money raised, external image links or too many photos", async () => {
     const db = as(RECEIVER);
     await assertFails(addDoc(collection(db, "posts"), newPost({ raisedCents: 5000 })));

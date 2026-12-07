@@ -137,11 +137,26 @@ service cloud.firestore {
         && (list.size() < 2 || isImage(list[1], 250000))
         && (list.size() < 3 || isImage(list[2], 250000));
     }
+    // Naira-first wishes (2026-12-07): optional ask in the receiver's own currency. All four fields or none.
+    // goalFxPerUsd is the CoinGecko rate at posting; neededCents (checked above) is the USD value at that rate.
+    function validGoal(d) {
+      return !d.keys().hasAny(['goalCurrency', 'goalAmount', 'goalFxPerUsd', 'raisedGoal'])
+        || (d.keys().hasAll(['goalCurrency', 'goalAmount', 'goalFxPerUsd', 'raisedGoal'])
+            && d.goalCurrency in ['usd', 'ngn', 'zar', 'eur', 'gbp', 'inr', 'php', 'pkr', 'bdt', 'idr', 'myr', 'brl', 'mxn', 'cad', 'aud']
+            && d.goalAmount is number && d.goalAmount > 0
+            && d.goalFxPerUsd is number && d.goalFxPerUsd > 0
+            && (d.goalCurrency != 'usd' || d.goalFxPerUsd == 1)
+            && d.raisedGoal == 0
+            // The saved USD value must match the ask at the saved rate (within 1%), so totals can't be gamed.
+            && math.abs(d.goalAmount / d.goalFxPerUsd * 100 - d.neededCents) <= d.neededCents * 0.01 + 1);
+    }
+
     function validNewPost() {
       let d = request.resource.data;
       let u = me();
       return d.keys().hasOnly(['authorId', 'authorName', 'authorAvatar', 'text', 'imageUrls', 'neededCents', 'raisedCents',
-                               'giverCount', 'thankYouNote', 'status', 'hidden', 'flagged', 'createdAt', 'updatedAt'])
+                               'giverCount', 'thankYouNote', 'status', 'hidden', 'flagged', 'createdAt', 'updatedAt',
+                               'goalCurrency', 'goalAmount', 'goalFxPerUsd', 'raisedGoal'])
         && d.authorId == request.auth.uid
         && u.role == 'receiver'
         && u.get('suspended', false) == false
@@ -151,6 +166,7 @@ service cloud.firestore {
         && validImages(d.imageUrls)
         && d.neededCents is int && d.neededCents >= 100 && d.neededCents <= 1000000
         && d.raisedCents == 0 && d.giverCount == 0
+        && validGoal(d)
         && (d.thankYouNote == null || isStr(d.thankYouNote, 1, 280))
         && d.status == 'open' && d.hidden == false && d.flagged == false
         && d.createdAt == request.time && d.updatedAt == request.time;

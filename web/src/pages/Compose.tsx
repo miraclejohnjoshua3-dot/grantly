@@ -11,6 +11,7 @@ import { imageToDataUrl, POST_IMAGE } from "../lib/image";
 import { CgAttribution } from "../components/LocalValue";
 import { useLocalValue } from "../lib/localValue";
 import { fiatInfo, fiatPerUsd, formatFiat, parseFiatInput } from "../shared/localMoney";
+import { draftGoal } from "../shared/wishGoal";
 
 const MAX_IMAGES = 3;
 
@@ -19,13 +20,15 @@ export default function Compose() {
   const nav = useNavigate();
   const [text, setText] = useState("");
   const [amount, setAmount] = useState("");
-  // Local Value: receivers can price their need in their own currency; it is saved as USD at today's CoinGecko rate.
+  // Naira-first (2026-12-07): the ask is saved in the receiver's own currency (never re-priced), plus its USD value
+  // and the CoinGecko rate at posting. Progress is measured in that currency.
   const { fiat, snap, toUsdCents } = useLocalValue();
   const localReady = fiat !== "usd" && fiatPerUsd(snap, fiat) !== null;
   const [inLocal, setInLocal] = useState(true);
   const local = localReady && inLocal;
   const typed = amount === "" ? null : local ? parseFiatInput(amount, fiat) : amountValid(amount) ? Number(amount) : null;
   const neededCentsPreview = typed === null ? null : local ? toUsdCents(typed) : Math.round(typed * 100);
+  const draft = draftGoal(typed, local ? fiat : "usd", snap ?? { rates: { usd: 1 } });
   const [thanks, setThanks] = useState("");
   const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -67,7 +70,8 @@ export default function Compose() {
       }
       setStatus("Publishing…");
       const neededCents = neededCentsPreview;
-      const docRef = await addDoc(collection(db, "posts"), {
+      const goal = draft.ok ? { goalCurrency: draft.goalCurrency, goalAmount: draft.goalAmount, goalFxPerUsd: draft.goalFxPerUsd, raisedGoal: 0 } : {};
+      const base = {
         authorId: user.uid,
         authorName: profile.fullName,
         authorAvatar: profile.avatarUrl ?? null,
@@ -82,7 +86,16 @@ export default function Compose() {
         flagged: false,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
+      };
+      let docRef;
+      try {
+        docRef = await addDoc(collection(db, "posts"), { ...goal, ...base });
+      } catch (err) {
+        // Until the naira-first Firestore rules are deployed, the server refuses the extra fields: post the
+        // wish the old way (USD at today's rate) rather than losing it.
+        if (!("goalCurrency" in goal) || (err as { code?: string }).code !== "permission-denied") throw err;
+        docRef = await addDoc(collection(db, "posts"), base);
+      }
       nav(`/post/${docRef.id}`);
     } catch (err) {
       setError(err instanceof Error && err.message.length < 120 ? err.message : "Could not publish your wish. Please try again.");
@@ -127,7 +140,7 @@ export default function Compose() {
             onChange={(e) => setAmount(local ? e.target.value : e.target.value.replace(",", "."))} />
           {local && neededCentsPreview !== null && typed !== null ? (
             <span className="help num">
-              ≈ ${usdFromCents(neededCentsPreview)} · $1 ≈ {formatFiat(fiatPerUsd(snap, fiat), fiat)} · <CgAttribution />
+              Saved as {formatFiat(typed, fiat)} (≈ ${usdFromCents(neededCentsPreview)} today) · $1 ≈ {formatFiat(fiatPerUsd(snap, fiat), fiat)} · <CgAttribution />
             </span>
           ) : (
             <span className="help">Exact cost of the need.</span>

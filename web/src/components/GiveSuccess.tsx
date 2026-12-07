@@ -14,6 +14,8 @@ import { IconHeartFill } from "./Icons";
 import { PriceSourceCredit } from "./Money";
 import { usePrice } from "../lib/hooks";
 import { BADGES } from "../shared/appConfig";
+import { formatFiat } from "../shared/localMoney";
+import { GiftReceiptCard } from "./TokenGift";
 
 interface Card {
   text: string;
@@ -51,6 +53,7 @@ export function GiveSuccess({ result, post, onDone }: { result: GiftResult; post
 
   // The "≈ $X" above was worked out on this device from the live SOL price; credit that price's source.
   const { price } = usePrice();
+  const sentText = result.asset?.kind === "spl" ? `${result.asset.amount} ${result.asset.symbol}` : `${result.sol} SOL`;
   const rank = result.rankUp ? RANKS.find((r) => r.id === result.rankUp) : null;
   const newBadges = BADGES.filter((b) => result.newBadges?.includes(b.id));
 
@@ -64,10 +67,15 @@ export function GiveSuccess({ result, post, onDone }: { result: GiftResult; post
         </div>
         <h2 id="success-title">Wish moved forward</h2>
         <div>
-          <div className="success-amount money num">≈ ${result.amountUsd} USDT</div>
-          <p className="muted num">{result.sol} SOL sent to {post.authorName}{result.status === "pending" ? " ✓" : ""}</p>
-          {result.status === "pending" && price && <p className="small muted" style={{ margin: 0 }}>Value at the latest SOL price · <PriceSourceCredit source={price.source} /></p>}
+          {result.receipt?.ngn != null ? (
+            <div className="success-amount money num">{result.status === "recorded" ? "" : "≈ "}{formatFiat(result.receipt.ngn, "ngn")} <span className="small muted">· ${result.amountUsd}</span></div>
+          ) : (
+            <div className="success-amount money num">≈ ${result.amountUsd} USDT</div>
+          )}
+          <p className="muted num">{sentText} sent to {post.authorName}{result.status === "pending" ? " ✓" : ""}</p>
+          {result.status === "pending" && price && !result.receipt && <p className="small muted" style={{ margin: 0 }}>Value at the latest SOL price · <PriceSourceCredit source={price.source} /></p>}
         </div>
+        {result.receipt && <GiftReceiptCard receipt={result.receipt} estimate={result.status !== "recorded"} explorerUrl={null} />}
         {result.postFunded && <p className="chip chip-ok">You completed this wish ✨</p>}
 
         {rank && (

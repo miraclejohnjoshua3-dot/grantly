@@ -4,7 +4,8 @@ import type { Post } from "../lib/types";
 import { timeAgo, tsMillis, usdFromCents } from "../lib/format";
 import { Avatar, ProgressBar, RankChip, VerifiedFor } from "./Bits";
 import { IconCheck, IconFlag, IconGift } from "./Icons";
-import { LocalProgress } from "./LocalValue";
+import { LocalProgress, WishProgressLines } from "./LocalValue";
+import { goalOf } from "../shared/wishGoal";
 
 export function PostCard({
   post,
@@ -22,7 +23,9 @@ export function PostCard({
   const raised = post.raisedCents ?? 0;
   const pending = post.pendingCents ?? 0;
   const needed = Math.max(1, post.neededCents);
-  const pct = raised / needed;
+  // Naira-first wishes measure progress in the currency they were asked in (old wishes: USD).
+  const goal = goalOf(post);
+  const pct = goal.legacy ? raised / needed : goal.amount > 0 ? goal.raised / goal.amount : 0;
   const n = post.imageUrls?.length ?? 0;
   const body = (
     <>
@@ -54,10 +57,14 @@ export function PostCard({
         <div className="post-progress">
           <ProgressBar value={pct} pending={pending / needed} label="Amount raised" />
           <div className="post-progress-meta">
-            <span><strong className="num">${usdFromCents(raised)}</strong> <span className="muted">of</span> <span className="num">${usdFromCents(needed)}</span></span>
+            {goal.legacy ? (
+              <span><strong className="num">${usdFromCents(raised)}</strong> <span className="muted">of</span> <span className="num">${usdFromCents(needed)}</span></span>
+            ) : (
+              <span className="num muted">{Math.round(Math.min(1, pct) * 100)}% granted</span>
+            )}
             <span className="num muted">{post.giverCount ?? 0} {post.giverCount === 1 ? "giver" : "givers"}</span>
           </div>
-          <LocalProgress raisedCents={raised} neededCents={needed} />
+          {goal.legacy ? <LocalProgress raisedCents={raised} neededCents={needed} /> : <WishProgressLines wish={post} />}
         </div>
 
         {post.lastGiver && (

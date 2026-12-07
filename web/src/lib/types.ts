@@ -7,9 +7,17 @@ export interface Post {
   authorAvatar: string | null;
   text: string;
   imageUrls: string[];
+  /** USD value of the ask when it was posted (all wishes). */
   neededCents: number;
   raisedCents: number;
   pendingCents?: number;
+  /** Naira-first (2026-12-07): the ask in the receiver's own currency, never re-priced. Absent on older wishes. */
+  goalCurrency?: string;
+  goalAmount?: number;
+  /** Units of goalCurrency per USD when posted (CoinGecko). */
+  goalFxPerUsd?: number;
+  /** Gifts so far in goalCurrency, each at its block-time rate (written by the Worker). */
+  raisedGoal?: number;
   giverCount: number;
   thankYouNote: string | null;
   status: "open" | "funded" | "closed";
@@ -28,6 +36,13 @@ export interface Give {
   giverRank: string;
   cents: number;
   lamports?: string;
+  /** "spl" for token gifts (2026-12-07). */
+  assetKind?: "sol" | "spl";
+  symbol?: string;
+  units?: string;
+  decimals?: number;
+  /** NGN value at the gift's block time. */
+  ngn?: number | null;
   explorerUrl: string | null;
   createdAt?: Timestamp;
 }

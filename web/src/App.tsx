@@ -30,6 +30,9 @@ const DevDashboard = import.meta.env.DEV ? lazy(() => import("./pages/DevDashboa
 const DevAuth = import.meta.env.DEV ? lazy(() => import("./pages/DevDashboard").then((m) => ({ default: m.DevAuth }))) : null;
 const DevCompose = import.meta.env.DEV ? lazy(() => import("./pages/DevDashboard").then((m) => ({ default: m.DevCompose }))) : null;
 const DevGive = import.meta.env.DEV ? lazy(() => import("./pages/DevDashboard").then((m) => ({ default: m.DevGive }))) : null;
+const DevTokens = import.meta.env.DEV ? lazy(() => import("./pages/DevDashboard").then((m) => ({ default: m.DevTokens }))) : null;
+const DevGiveUsdc = import.meta.env.DEV ? lazy(() => import("./pages/DevDashboard").then((m) => ({ default: m.DevGiveUsdc }))) : null;
+const DevReceipt = import.meta.env.DEV ? lazy(() => import("./pages/DevDashboard").then((m) => ({ default: m.DevReceipt }))) : null;
 
 const MIN_SPLASH_MS = 600;
 
@@ -98,6 +101,9 @@ function Shell() {
               <Route path="/__wallet" element={<Page><Wallet /></Page>} />
               <Route path="/__give" element={<Page><DevGive /></Page>} />
               <Route path="/__compose" element={<Page><DevCompose /></Page>} />
+              {DevTokens && <Route path="/__tokens" element={<Page><DevTokens /></Page>} />}
+              {DevGiveUsdc && <Route path="/__give-usdc" element={<Page><DevGiveUsdc /></Page>} />}
+              {DevReceipt && <Route path="/__receipt" element={<Page><DevReceipt /></Page>} />}
             </Route>
           )}
           <Route path="*" element={<Page><NotFound /></Page>} />

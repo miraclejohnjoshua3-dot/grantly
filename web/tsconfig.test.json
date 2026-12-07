@@ -26,6 +26,7 @@
     "src/lib/market.ts",
     "src/lib/rpcFailover.ts",
     "src/shared/*.ts",
-    "src/lib/explainers.ts"
+    "src/lib/explainers.ts",
+    "src/lib/onchain.ts"
   ]
 }
