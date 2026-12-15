@@ -8,6 +8,7 @@ import { toApiError } from "../lib/api";
 import { createWallet, saveNewAccount } from "../lib/vault";
 import { useAuth } from "../lib/auth";
 import { ThemeToggle } from "../lib/theme";
+import PasswordInput from "../components/PasswordInput";
 
 function authMessage(e: unknown): string {
   const code = (e as { code?: string }).code ?? "";
@@ -74,7 +75,7 @@ export function Login() {
         </label>
         <label className="field">
           <span className="label">Password</span>
-          <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
         {error && <p className="alert alert-danger" role="alert">{error}</p>}
         {info && <p className="alert alert-ok">{info}</p>}
@@ -171,7 +172,7 @@ export function Signup() {
         )}
         <label className="field">
           <span className="label">Password</span>
-          <input className="input" type="password" autoComplete={finishing ? "current-password" : "new-password"} minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <PasswordInput autoComplete={finishing ? "current-password" : "new-password"} minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
           <span className="help">At least 8 characters. It also locks your wallet on this device: we never see your keys, so we can't recover them for you.</span>
         </label>
         {error && <p className="alert alert-danger" role="alert">{error}</p>}

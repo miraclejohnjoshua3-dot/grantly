@@ -12,6 +12,7 @@ import { CLUSTER, SOLANA_RPC_URL, WORKER_URL } from "../config";
 import { useAuth, type Profile } from "../lib/auth";
 import { timeAgo, tsMillis, usdFromCents } from "../lib/format";
 import type { Post } from "../lib/types";
+import PasswordInput from "../components/PasswordInput";
 
 interface Report {
   id: string;
@@ -50,7 +51,7 @@ function AdminLock({ uid, onUnlock }: { uid: string; onUnlock: () => void }) {
       <form className="card auth-card stack-lg page-pad" onSubmit={submit}>
         <h2>Admin passcode</h2>
         <p className="small muted">Enter the admin passcode to open the panel.</p>
-        <input className="input" type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} required />
+        <PasswordInput autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} required />
         {err && <p className="small" role="alert">{err}</p>}
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Checking…" : "Unlock"}</button>
       </form>

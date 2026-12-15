@@ -15,6 +15,7 @@ import { usdFromCents } from "../lib/format";
 import { AVATAR_IMAGE, imageToDataUrl } from "../lib/image";
 import { reencrypt, restoreBlob } from "../lib/vault";
 import type { GiverStatsDoc, Post } from "../lib/types";
+import PasswordInput from "../components/PasswordInput";
 
 function currentStreak(s: GiverStatsDoc | null): number {
   if (!s?.lastGiveDay || !s.streakDays) return 0;
@@ -245,8 +246,8 @@ function ChangePassword({ onToast }: { onToast: (m: string) => void }) {
     <form className="card stack" onSubmit={submit}>
       <h3>Change password</h3>
       <p className="small muted">Your wallet is re-encrypted with the new password on this device.</p>
-      <label className="field"><span className="label">Current password</span><input className="input" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} /></label>
-      <label className="field"><span className="label">New password</span><input className="input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></label>
+      <label className="field"><span className="label">Current password</span><PasswordInput autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} /></label>
+      <label className="field"><span className="label">New password</span><PasswordInput autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></label>
       {error && <p className="error-text" role="alert">{error}</p>}
       <button className="btn btn-sm" style={{ alignSelf: "flex-end" }} disabled={busy || !cur || !next}>{busy ? "Updating…" : "Change password"}</button>
     </form>

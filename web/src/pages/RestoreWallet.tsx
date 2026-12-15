@@ -6,6 +6,7 @@ import { TopBar } from "../components/Layout";
 import { auth } from "../firebase";
 import { useAuth } from "../lib/auth";
 import { reencrypt, restoreWithPhrase } from "../lib/vault";
+import PasswordInput from "../components/PasswordInput";
 
 export default function RestoreWallet() {
   const { user, profile } = useAuth();
@@ -54,12 +55,12 @@ export default function RestoreWallet() {
         ) : (
           <label className="field">
             <span className="label">Old password</span>
-            <input className="input" type="password" autoComplete="off" value={oldPw} onChange={(e) => setOldPw(e.target.value)} />
+            <PasswordInput autoComplete="off" value={oldPw} onChange={(e) => setOldPw(e.target.value)} />
           </label>
         )}
         <label className="field">
           <span className="label">Current password (the one you sign in with)</span>
-          <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
         {error && <p className="alert alert-danger" role="alert">{error}</p>}
         <button className="btn btn-primary btn-block" disabled={busy || !password}>{busy ? "Restoring…" : "Restore wallet"}</button>

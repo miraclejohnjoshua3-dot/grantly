@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { WrongPasswordError } from "../lib/walletCrypto";
 import { IconLock } from "./Icons";
+import PasswordInput from "./PasswordInput";
 
 export function PasswordModal({
   title = "Confirm it's you",
@@ -52,7 +53,7 @@ export function PasswordModal({
         {children}
         <label className="field">
           <span className="label">Password</span>
-          <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
+          <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
         </label>
         {error && (
           <p className="error-text" role="alert">
