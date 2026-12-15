@@ -96,7 +96,7 @@ export function GiveSuccess({ result, post, onDone }: { result: GiftResult; post
         {showCards && (reduced ? <StaticBlessings cards={cards} /> : <BlessingCarousel cards={cards} />)}
 
         <Encourage lines={ENCOURAGEMENTS} />
-        <div className="row" style={{ width: "100%" }}>
+        <div className="row success-actions" style={{ width: "100%" }}>
           {result.explorerUrl && (
             <a className="btn btn-ghost" href={result.explorerUrl} target="_blank" rel="noreferrer">View on explorer</a>
           )}

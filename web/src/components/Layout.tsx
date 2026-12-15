@@ -13,6 +13,7 @@ import { IconAdmin, IconBack, IconBell, IconHome, IconLogout, IconPlus, IconTrop
 import { LogoMark, Wordmark } from "./Logo";
 import { ThemeToggle } from "../lib/theme";
 import { PoweredByCoinGecko } from "./LocalValue";
+import { Sk } from "./Skeleton";
 
 function useUnread(uid: string | undefined): number {
   const [n, setN] = useState(0);
@@ -68,10 +69,10 @@ export function Layout() {
   useRetryPendingGifts(profile ? user?.uid : undefined);
   const unread = useUnread(user?.uid);
   const me = `/u/${user?.uid ?? ""}`;
-  const items = [
+  const items: { to: string; label: string; short?: string; icon: ReactNode; badge?: number }[] = [
     { to: "/home", label: "Home", icon: <IconHome /> },
     { to: "/top", label: "Top givers", icon: <IconTrophy /> },
-    { to: "/notifications", label: "Notifications", icon: <IconBell />, badge: unread },
+    { to: "/notifications", label: "Notifications", short: "Alerts", icon: <IconBell />, badge: unread },
     { to: "/wallet", label: "Wallet", icon: <IconWallet /> },
     { to: me, label: "Profile", icon: <IconUser /> },
   ];
@@ -124,7 +125,8 @@ export function Layout() {
       <nav className="bottom-nav" aria-label="Main">
         {items.map((i) => (
           <NavLink key={i.to} to={i.to} className={({ isActive }) => (isActive ? "active" : "")} aria-label={i.label}>
-            {i.icon}
+            <span className="bn-icon" aria-hidden="true">{i.icon}</span>
+            <span className="bn-label" aria-hidden="true">{i.short ?? i.label}</span>
             {i.badge ? <span className="nav-dot num">{i.badge > 9 ? "9+" : i.badge}</span> : null}
           </NavLink>
         ))}
@@ -164,7 +166,13 @@ function AsidePanel() {
           <span className="spacer" />
           <Link to="/top" className="small">See all</Link>
         </div>
-        {rows === null && <p className="small muted">Loading…</p>}
+        {rows === null && (
+          <div className="aside-skel" role="status" aria-label="Loading top givers">
+            {[0, 1, 2].map((k) => (
+              <div key={k} className="row"><Sk w={32} h={32} className="sk-circle" /><Sk w="55%" h={12} /></div>
+            ))}
+          </div>
+        )}
         {rows?.length === 0 && <p className="small muted">The week is young. Every gift counts.</p>}
         {rows?.map((r) => (
           <div key={r.position} className="row">

@@ -177,7 +177,7 @@ export default function Compose() {
 
         <label className="field">
           <span className="label">A note for your givers (optional)</span>
-          <input className="input" maxLength={280} placeholder="Shown to each giver right after they help you." value={thanks} onChange={(e) => setThanks(e.target.value)} />
+          <input className="input" maxLength={280} placeholder="Shown to givers after they help." value={thanks} onChange={(e) => setThanks(e.target.value)} />
         </label>
 
         {error && <p className="alert alert-danger" role="alert">{error}</p>}

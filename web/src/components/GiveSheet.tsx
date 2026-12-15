@@ -25,6 +25,7 @@ import type { Post } from "../lib/types";
 import { unlockedSeed, unlockWallet } from "../lib/vault";
 import { BASE_FEE_LAMPORTS, formatSol, planTransfer, RENT_EXEMPT_MIN_LAMPORTS, usdCentsToLamports } from "../shared/solMath";
 import { Avatar } from "./Bits";
+import { IconChevronDown } from "./Icons";
 import { PriceNote, usdOf } from "./Money";
 import { PasswordModal } from "./PasswordModal";
 import { CurrencyButton, PriceStatus, SolTrend } from "./LocalValue";
@@ -268,7 +269,7 @@ export function GiveSheet({
         <div className="row pay-with" style={{ justifyContent: "space-between" }}>
           <span className="label">Pay with</span>
           <button type="button" className="chip chip-btn" onClick={() => setPicker(true)} aria-label={`Paying with ${token?.symbol ?? "SOL"}. Change token`}>
-            {token ? token.symbol : "SOL"} ▾
+            {token ? token.symbol : "SOL"} <IconChevronDown size={14} />
           </button>
         </div>
 

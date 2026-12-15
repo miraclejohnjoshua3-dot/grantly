@@ -35,6 +35,8 @@
   --shine: rgba(255, 255, 255, 0.06);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --input-border: #5f6877;
+  --focus-ring: 0 0 0 3px rgba(52, 193, 127, 0.35);
   color-scheme: dark;
 }
 
@@ -70,6 +72,8 @@
   --shine: rgba(255, 255, 255, 0.7);
   --shadow: 0 8px 24px rgba(15, 20, 25, 0.08);
   --shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.06);
+  --input-border: #8a939e;
+  --focus-ring: 0 0 0 3px rgba(14, 122, 75, 0.25);
   color-scheme: light;
 }
 
@@ -82,6 +86,10 @@
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --nav-h: 64px;
+  /* Spacing scale (4px base): 4 8 12 16 20 24 32 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tap: 44px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 
@@ -385,7 +393,7 @@ textarea.input { min-height: 120px; resize: vertical; }
 @keyframes tp-run { from { transform: scaleX(0.05); } to { transform: scaleX(0.85); } }
 
 /* ===================================================== GIVE SUCCESS MOMENT */
-.success { position: fixed; inset: 0; z-index: 90; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 18px calc(24px + var(--safe-b)); overflow-x: hidden; overflow-y: auto; background: var(--scrim); animation: fade-in 0.25s ease both; overflow: hidden; }
+.success { position: fixed; inset: 0; z-index: 90; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 18px calc(24px + var(--safe-b)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; background: var(--scrim); animation: fade-in 0.25s ease both; }
 .success-card { width: 100%; min-width: 0; max-width: 440px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; text-align: center; }
 .heart-burst { position: relative; width: 120px; height: 120px; display: grid; place-items: center; }
 .heart-burst .heart { width: 64px; height: 64px; color: var(--accent); animation: heart-pop 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
@@ -563,3 +571,156 @@ textarea.input { min-height: 120px; resize: vertical; }
 .safety-notes li { margin: 2px 0; }
 .receipt { width: 100%; text-align: left; gap: 6px; }
 .receipt-big { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+
+/* ======================================================= POLISH PASS (2026-12-15)
+   Visual/UX only: consistent states, tap targets, form feedback, number alignment. */
+body { text-rendering: optimizeLegibility; }
+::selection { background: var(--accent-soft); color: var(--text); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Focus: one ring style everywhere, keyboard only. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:focus-visible, .icon-btn:focus-visible, .chip-btn:focus-visible, .segmented button:focus-visible, .cur-item:focus-visible { outline: none; box-shadow: var(--focus-ring); border-color: var(--accent); }
+.btn-primary:focus-visible, .btn-gold:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+
+/* Buttons: full state set (hover, active, focus-visible, disabled, busy). */
+.btn { transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease; line-height: 1.2; -webkit-user-select: none; user-select: none; }
+.btn-primary, .btn-gold { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, var(--shadow-sm); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn:disabled:hover { background: var(--surface-2); border-color: var(--border-2); }
+.btn-primary:disabled:hover, .btn-gold:disabled:hover { background: var(--accent); border-color: var(--accent); }
+.btn-ghost:disabled:hover { background: transparent; border-color: transparent; }
+.btn-danger:hover { background: var(--danger-soft); border-color: var(--danger-text); }
+.btn .spinner { width: 16px; height: 16px; border-width: 2px; }
+.btn-sm { min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm); white-space: nowrap; }
+.btn-block { min-height: 48px; font-size: 1rem; }
+.icon-btn { transition: background-color 0.18s ease, color 0.18s ease; }
+.icon-btn:active { transform: scale(0.94); }
+
+/* Touch devices: every control gets a 44px target. */
+@media (pointer: coarse) {
+  .btn, .btn-sm { min-height: var(--tap); }
+  .icon-btn { width: var(--tap); height: var(--tap); }
+  .segmented button { min-height: var(--tap); }
+  .segmented { padding: 3px; }
+  .explain > summary { min-height: var(--tap); }
+  .tab { min-height: 48px; }
+  .cur-item { min-height: 52px; }
+  /* Small chips and inline controls keep their look but get an invisible 44px hit area. */
+  .chip-btn, .award-toggle, .link-btn { position: relative; }
+  .chip-btn::after, .award-toggle::after, .link-btn::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: var(--tap); transform: translateY(-50%); }
+}
+
+/* Forms: visible boundary (3:1), hover, focus, invalid, disabled, quieter placeholder. */
+.input, textarea.input, select.input { border-color: var(--input-border); border-radius: var(--radius-btn); }
+.input:hover:not(:focus):not(:disabled) { border-color: var(--muted); }
+.input:focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
+.input::placeholder { color: var(--muted); opacity: 1; font-weight: 400; }
+.input-money::placeholder { font-weight: 500; font-size: 1.1rem; }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+.input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--danger-soft); }
+.input:disabled { opacity: 0.6; cursor: not-allowed; }
+.label { font-size: 0.875rem; letter-spacing: 0; }
+.help { line-height: 1.45; }
+.error-text { font-size: 0.875rem; margin: 0; }
+.error-text::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; vertical-align: -2px; border-radius: 50%; background: var(--danger); color: var(--bg); font-size: 0.7rem; font-weight: 800; }
+.alert { line-height: 1.5; border-radius: var(--radius-btn); }
+
+/* Cards and surfaces: one radius, one border, one shadow. */
+.card, .balance-card, .feature, .step, .badge, .stat, .mock-card { border-radius: var(--radius); }
+.card-flat { border-radius: var(--radius-btn); }
+.stat .label-sm { display: block; margin-top: 2px; line-height: 1.3; }
+.badge.locked { opacity: 1; filter: none; }
+.badge.locked .emoji { filter: grayscale(1); opacity: 0.45; }
+.badge.locked strong { color: var(--text-2); }
+
+/* Numbers: tabular figures wherever amounts line up. */
+.kv, .kv > *, .worth, .post-progress-meta, .balance-amount, .balance-sub, .stat, .lb-row, .tx-row, .receipt, .trend-range, .give-amounts .btn, .cur-item, .goal-line, .local-line { font-variant-numeric: tabular-nums lining-nums; }
+.kv { min-height: 22px; }
+.kv > :last-child { overflow-wrap: anywhere; }
+
+/* Topbar respects the phone notch when installed as an app. */
+.topbar { padding-top: max(10px, env(safe-area-inset-top)); }
+.topbar h1 { font-size: 1.2rem; font-weight: 700; }
+
+/* Bottom navigation: icon + label, clear active state. */
+.bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.01em; transition: color 0.18s ease; }
+.bottom-nav a svg { width: 22px; height: 22px; padding: 0; transition: transform 0.18s var(--ease); }
+.bottom-nav a .bn-icon { display: grid; place-items: center; width: 52px; height: 28px; border-radius: var(--radius-pill); transition: background-color 0.18s ease; }
+.bottom-nav a.active .bn-icon { background: var(--accent-soft); }
+.bottom-nav a:active svg { transform: scale(0.92); }
+.bottom-nav .nav-dot { top: 6px; right: calc(50% - 22px); }
+.bn-label { line-height: 1; }
+.fab { border-radius: 18px; transition: transform 0.15s var(--ease), box-shadow 0.18s ease; }
+.fab:active { transform: scale(0.95); }
+
+/* Wish cards: aligned actions, tidier meta line. */
+.post { padding: var(--sp-4); }
+.post-head { row-gap: 4px; }
+.post-progress-meta { align-items: baseline; gap: 8px; }
+.post-actions { gap: 6px; margin-top: 14px; }
+.post-actions > .btn-ghost:first-child { margin-left: -14px; }
+.post-actions .icon-btn { margin-right: -10px; color: var(--muted); }
+.post-actions .icon-btn:hover { color: var(--text); }
+.post-givers { row-gap: 4px; }
+.progress { height: 8px; }
+
+/* Segmented control: calmer selected state. */
+.segmented { gap: 2px; }
+.segmented button { transition: background-color 0.18s ease, color 0.18s ease; }
+.segmented button:hover:not([aria-selected="true"]) { color: var(--text-2); }
+:root[data-theme="light"] .segmented { background: var(--surface-2); }
+:root[data-theme="light"] .segmented button[aria-selected="true"] { background: var(--surface); }
+
+/* Chips: consistent height and the same pill shape. */
+.chip { min-height: 26px; line-height: 1.2; }
+.chip-btn { min-height: 32px; padding: 4px 12px; transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease; }
+.chip-btn svg { flex: none; }
+
+/* Give sheet: quick amounts never overflow a 360px phone. */
+.sheet { overscroll-behavior: contain; scrollbar-width: thin; }
+.sheet h2 { font-size: 1.3rem; }
+.give-amounts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.give-amounts .btn { padding: 0 4px; min-width: 0; font-size: 0.9rem; }
+.give-amounts .btn[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--accent) inset; }
+.amount-mode .segmented { max-width: 200px; }
+.worth-big { font-size: 1.5rem; line-height: 1.2; }
+.pay-with .chip-btn { gap: 4px; }
+
+/* Explainers: tidy rows. */
+.explain > summary { width: 100%; border-radius: var(--radius-sm); }
+
+/* Success screen: scrolls on short phones, actions stay reachable. */
+.success { align-content: safe center; }
+.success-actions { position: sticky; bottom: calc(-24px - var(--safe-b)); padding: 10px 0 calc(24px + var(--safe-b)); margin-bottom: calc(-24px - var(--safe-b)); background: var(--bg); box-shadow: 0 -18px 18px -6px var(--bg); }
+.dots { gap: 2px; }
+.dots button { position: relative; width: 24px; height: 24px; background: transparent; border-radius: 12px; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--border-2); transition: width 0.3s ease, background-color 0.3s ease; }
+.dots button[aria-current="true"] { width: 32px; background: transparent; }
+.dots button[aria-current="true"]::before { width: 22px; background: var(--accent); }
+
+/* Lists (currency / token pickers): consistent row height and hover. */
+.cur-item { transition: background-color 0.15s ease, border-color 0.15s ease; }
+.cur-item .num, .cur-item > :nth-child(3) { text-align: right; }
+
+/* Empty states and skeleton rows sit on the same rhythm. */
+.empty { padding: 56px 24px; }
+.empty h3 { font-size: 1.15rem; }
+.empty .btn { margin-top: 6px; }
+.aside-skel { display: grid; gap: 12px; }
+
+/* Landing: steadier CTA row on small phones. */
+@media (max-width: 420px) {
+  .hero-cta .btn { flex: 1 1 140px; }
+}
+
+/* Toast: above the bottom nav, readable. */
+.toast { font-size: 0.92rem; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .icon-btn:active, .fab:active, .bottom-nav a:active svg { transform: none; }
+}
+.balance-amount { letter-spacing: -0.02em; }
+.usd-sol .balance-amount + div { margin-top: 8px; }
+@media (min-width: 720px) { .sheet-grip { display: none; } .sheet { padding-top: 24px; } }

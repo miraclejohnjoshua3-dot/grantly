@@ -20,7 +20,7 @@ export function PostSkeleton({ withImage = false }: { withImage?: boolean }) {
         {withImage && <Sk h={180} r={18} />}
         <Sk h={10} r={10} style={{ marginTop: 4 }} />
         <div className="row">
-          <Sk w={90} h={34} r={999} />
+          <Sk w={90} h={36} r={8} />
           <Sk w={70} h={12} />
         </div>
       </div>
